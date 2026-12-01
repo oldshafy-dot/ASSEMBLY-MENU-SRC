@@ -18,7 +18,7 @@ namespace ProjectEspPatch
         private const int EspMask = 127;
 
         private const int StateInitialized = 128;
-        private const int StateThreeFinger = 256;
+        private const int StateFourFinger = 256;
         private const int StateDragging = 512;
         private const int TabShift = 10;
         private const int TabMask = 3072;
@@ -123,8 +123,8 @@ namespace ProjectEspPatch
 
             int screenWidth = Screen.width;
             int screenHeight = Screen.height;
-            float panelWidth = Mathf.Clamp((float)screenWidth * 0.42f, 360f, 500f);
-            float panelHeight = 430f;
+            float panelWidth = Mathf.Clamp((float)screenWidth * 0.46f, 400f, 520f);
+            float panelHeight = 360f;
             int state = (int)self.{{SCENE_STATE_FIELD}}.x;
             bool menuOpen = self.{{SCENE_MENU_FIELD}};
 
@@ -165,29 +165,20 @@ namespace ProjectEspPatch
             {
                 state &= ~AimSystemEnabled;
             }
-            bool threeFingerActive = (state & StateThreeFinger) != 0;
-            bool threeFingersDown = Input.touchCount >= 3;
+            bool fourFingerActive = (state & StateFourFinger) != 0;
+            bool fourFingersDown = Input.touchCount >= 4;
 
-            if (threeFingersDown && !threeFingerActive)
+            if (fourFingersDown && !fourFingerActive)
             {
-                state |= StateThreeFinger;
+                state |= StateFourFinger;
             }
-            else if (!threeFingersDown && threeFingerActive)
+            else if (!fourFingersDown && fourFingerActive)
             {
-                state &= ~StateThreeFinger;
-                int nowTick = (int)(Time.unscaledTime * 4f);
-                if (lastTapTick > 0 && nowTick - lastTapTick > 12)
-                {
-                    tapCount = 0;
-                }
-                tapCount++;
-                if (tapCount >= 5)
-                {
-                    tapCount = 0;
-                    menuOpen = true;
-                }
-                state = (state & ~TapMask) | (tapCount << TapShift);
-                lastTapTick = nowTick;
+                state &= ~StateFourFinger;
+                tapCount = 0;
+                menuOpen = true;
+                lastTapTick = (int)(Time.unscaledTime * 4f);
+                state &= ~TapMask;
             }
 
             float maxPanelX = (float)screenWidth - panelWidth - 8f;
@@ -577,11 +568,9 @@ namespace ProjectEspPatch
                                     float healthX = left + width + 2f;
                                     GUI.color = new Color(0f, 0f, 0f, 0.9f);
                                     GUI.DrawTexture(new Rect(healthX, top, 5f, height), pixel);
-                                    GUI.color = dying || healthRatio < 0.3f
-                                        ? new Color(1f, 0f, 0f, 1f)
-                                        : (healthRatio <= 0.6f
-                                            ? new Color(1f, 1f, 0f, 1f)
-                                            : new Color(0f, 1f, 0f, 1f));
+                                    GUI.color = healthRatio <= 0.6f
+                                        ? new Color(1f, 1f, 1f, 0.72f)
+                                        : Color.white;
                                     GUI.DrawTexture(new Rect(
                                         healthX + 1f,
                                         top + height - height * healthRatio,
@@ -595,8 +584,8 @@ namespace ProjectEspPatch
                                     string nickname = player.NickName;
                                     if (nickname == null) nickname = "?";
                                     GUI.color = dying
-                                        ? new Color(1f, 0f, 0f, 1f)
-                                        : new Color(1f, 1f, 0f, 1f);
+                                        ? new Color(1f, 1f, 1f, 0.55f)
+                                        : Color.white;
                                     float nicknameWidth = Mathf.Clamp(
                                         (float)nickname.Length * 6.2f, width, 220f);
                                     GUI.matrix = Matrix4x4.TRS(
@@ -700,17 +689,19 @@ namespace ProjectEspPatch
                     if (menuOpen)
                     {
                         GUI.matrix = Matrix4x4.identity;
-                        GUI.color = new Color(0.018f, 0.02f, 0.025f, 0.98f);
+                        GUI.color = new Color(1f, 1f, 1f, 0.08f);
                         GUI.DrawTexture(panelRect, pixel);
-                        GUI.color = new Color(0.09f, 0.1f, 0.12f, 1f);
+                        GUI.color = new Color(1f, 1f, 1f, 0.12f);
                         GUI.DrawTexture(headerRect, pixel);
-                        GUI.color = new Color(0.75f, 0.78f, 0.84f, 1f);
-                        float titleWidth = 96f;
+                        GUI.color = Color.white;
+                        float titleWidth = 120f;
                         GUI.Label(new Rect(
                             panelX + panelWidth * 0.5f - titleWidth * 0.5f,
-                            panelY + 14f, titleWidth, 24f), "ESP CONTROL");
+                            panelY + 14f, titleWidth, 24f), "ROBO iOS");
 
-                        GUI.color = new Color(0.5f, 0.12f, 0.14f, 1f);
+                        GUI.color = new Color(1f, 1f, 1f, 0.10f);
+                        GUI.DrawTexture(new Rect(panelX + 14f, panelY + 47f, panelWidth - 28f, 1f), pixel);
+                        GUI.color = new Color(1f, 1f, 1f, 0.12f);
                         GUI.DrawTexture(closeRect, pixel);
                         GUI.color = Color.white;
                         GUI.Label(new Rect(
@@ -815,9 +806,12 @@ namespace ProjectEspPatch
                                 }
                             }
                             bool showToggle = rowBit != 0;
-                            GUI.color = new Color(0.045f, 0.048f, 0.058f, 1f);
+                            GUI.color = new Color(1f, 1f, 1f, 0.045f);
                             GUI.DrawTexture(rowRect, pixel);
-                            GUI.color = new Color(0.82f, 0.84f, 0.88f, 1f);
+                            GUI.color = new Color(1f, 1f, 1f, 0.12f);
+                            GUI.DrawTexture(new Rect(rowRect.x, rowRect.y + rowRect.height - 1f, rowRect.width, 1f), pixel);
+                            GUI.DrawTexture(new Rect(rowRect.x, rowRect.y + 2f, 2f, rowRect.height - 4f), pixel);
+                            GUI.color = Color.white;
                             GUI.Label(new Rect(
                                 rowRect.x + 14f, rowRect.y + 10f,
                                 rowRect.width - (showToggle ? 90f : 28f), 22f),
@@ -834,12 +828,12 @@ namespace ProjectEspPatch
                                     rowRect.x + rowRect.width - 66f,
                                     rowRect.y + 7f, 54f, 26f);
                                 GUI.color = enabled
-                                    ? new Color(0.92f, 0.94f, 0.97f, 1f)
-                                    : new Color(0.16f, 0.17f, 0.2f, 1f);
+                                    ? Color.white
+                                    : new Color(1f, 1f, 1f, 0.18f);
                                 GUI.DrawTexture(track, pixel);
                                 GUI.color = enabled
-                                    ? new Color(0.055f, 0.06f, 0.075f, 1f)
-                                    : new Color(0.92f, 0.94f, 0.97f, 1f);
+                                    ? new Color(0.08f, 0.08f, 0.08f, 1f)
+                                    : Color.white;
                                 float knobX = enabled ? track.x + 31f : track.x + 3f;
                                 GUI.DrawTexture(new Rect(
                                     knobX, track.y + 3f, 20f, 20f), pixel);
