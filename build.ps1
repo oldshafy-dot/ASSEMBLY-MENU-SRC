@@ -298,7 +298,7 @@ if ($foundForbiddenStrings.Count -ne 0) {
     throw "Removed menu strings remain: $($foundForbiddenStrings -join ', ')"
 }
 $requiredStrings = @(
-    '__esp_driver', '__esp_fov', 'ESP CONTROL', 'Enable ESP', 'Player box',
+    '__esp_driver', '__esp_fov', 'ROBO iOS', 'Enable ESP', 'Player box',
     'Top tracer', 'Health bar', 'Player name', 'Distance', 'RESET DEFAULTS',
     'HIDE MENU', 'ESP', 'SETTINGS', 'X', 'AIM', 'Silent aim',
     'Target: BODY', 'Target: HEAD', 'Target: MIXED',
@@ -372,7 +372,7 @@ $manifest = [ordered]@{
     )
     features = @(
         'ESP box/tracer/health/name/distance/visibility filters',
-        'three-finger five-tap draggable ESP/AIM/SETTINGS menu',
+        'four-finger tap draggable ESP/AIM/SETTINGS menu',
         'silent aim BODY/HEAD/MIXED with headshot rate and FOV',
         'native aim system HEAD/NECK',
         'fast parachute',
