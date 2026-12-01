@@ -48,6 +48,7 @@ $FinalPatch = Join-Path $Dist 'Assembly-CSharp-patch.bytes'
 $FinalReport = Join-Path $Dist 'Assembly-CSharp-patch.report.json'
 $FinalVerify = Join-Path $Dist 'Assembly-CSharp-patch.verify.json'
 $FinalManifest = Join-Path $Dist 'Assembly-CSharp-patch.manifest.json'
+$UnityFsBundle = Join-Path $Dist 'Assembly-CSharp-patch'
 $Csc = 'C:\Windows\Microsoft.NET\Framework\v4.0.30319\csc.exe'
 
 [IO.Directory]::CreateDirectory($Generated) | Out-Null
@@ -336,6 +337,7 @@ if ($missingFields.Count -ne 0) {
 }
 
 Copy-Item -LiteralPath $StagePatch -Destination $FinalPatch -Force
+Invoke-Checked 'py' @('-3.10', (Get-ProjectPath 'tools\build_unityfs_bundle.py'), '--input', $FinalPatch, '--output', $UnityFsBundle)
 Invoke-Checked 'py' @('-3.10', $Parser, $FinalPatch, '-o', $FinalReport)
 Invoke-Checked 'py' @(
     '-3.10', $Verifier, $FinalPatch, '--dump', $Dump, '--json', $FinalVerify
@@ -402,5 +404,6 @@ if (-not $KeepBuildArtifacts) {
 }
 
 Write-Output "BUILT: $FinalPatch"
+Write-Output "BUILT UNITYFS: $UnityFsBundle"
 Write-Output "version=$($bindingInfo.version) size=$($manifest.size) sha256=$hash"
 Write-Output "redirects=$($redirects.Count) instructions=$($manifest.vm_instructions)"
