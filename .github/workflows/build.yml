@@ -1,0 +1,47 @@
+name: Build Assembly Patch
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Verify toolchain
+        shell: pwsh
+        run: |
+          python --version
+          py -3.10 --version
+          if (-not (Test-Path "C:\Windows\Microsoft.NET\Framework\v4.0.30319\csc.exe")) {
+            throw "Microsoft .NET Framework csc.exe was not found on the runner."
+          }
+
+      - name: Build and verify
+        shell: pwsh
+        run: .\build.ps1
+
+      - name: Run project tests
+        shell: pwsh
+        run: .\test.ps1
+
+      - name: Upload assembly patch
+        uses: actions/upload-artifact@v4
+        with:
+          name: Assembly-CSharp-patch
+          path: |
+            dist/Assembly-CSharp-patch.bytes
+            dist/Assembly-CSharp-patch.manifest.json
+            dist/Assembly-CSharp-patch.report.json
+            dist/Assembly-CSharp-patch.verify.json
+          if-no-files-found: error
