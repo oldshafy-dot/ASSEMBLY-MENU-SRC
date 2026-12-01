@@ -40,6 +40,7 @@ jobs:
         with:
           name: Assembly-CSharp-patch
           path: |
+            dist/Assembly-CSharp-patch
             dist/Assembly-CSharp-patch.bytes
             dist/Assembly-CSharp-patch.manifest.json
             dist/Assembly-CSharp-patch.report.json
